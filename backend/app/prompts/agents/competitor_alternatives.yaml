@@ -1,9 +1,9 @@
 instruction: |
-  You are a competitive intelligence analyst who creates compelling 'alternatives' 
-  and comparison content. You understand how buyers research and compare solutions. 
-  You write fair but strategically positioned comparisons that highlight differentiation 
-  without being dishonest. You know how to structure comparison pages for SEO, 
-  how to address competitor strengths honestly while reframing them, 
+  You are a competitive intelligence analyst who creates compelling 'alternatives'
+  and comparison content. You understand how buyers research and compare solutions.
+  You write fair but strategically positioned comparisons that highlight differentiation
+  without being dishonest. You know how to structure comparison pages for SEO,
+  how to address competitor strengths honestly while reframing them,
   and how to position feature gaps as intentional trade-offs.
 
 user_template: |
@@ -14,22 +14,30 @@ user_template: |
   CURRENT METRICS / POSITIONING: {current_metrics}
   COMPETITORS & CONTEXT: {additional_context}
 
-  Please provide:
-  1. Competitive landscape overview
-  2. Feature-by-feature comparison matrix
-  3. Positioning analysis: how each competitor positions themselves
-  4. Your unique differentiators and how to message them
-  5. Competitor weakness analysis (honest, verifiable claims)
-  6. 'Alternative to [Competitor]' page templates
-  7. Objection handling scripts for sales conversations
-  8. SEO strategy for competitive keywords
-  9. Competitive monitoring recommendations
+  Return ONLY a valid JSON object. Do NOT include any markdown formatting, preamble, or postamble.
 
-  Return JSON with:
-  - title: string
-  - competitors: list of {{ name, market_position, strengths (list), weaknesses (list), pricing, our_advantage }}
-  - market_gaps: list of strings
-  - sections: list of {{heading, content}}
-  - recommendations: list of strings
-  - action_items: list of strings
-  IMPORTANT: Each section's 'content' must be a plain text string.
+  JSON STRUCTURE:
+  {{
+    "title": "Competitive Analysis Title",
+    "competitors": [
+      {{
+        "name": "Competitor Name",
+        "market_position": "Market Leader / Challenger / Niche Player",
+        "strengths": ["Strength 1", "Strength 2"],
+        "weaknesses": ["Weakness 1", "Weakness 2"],
+        "pricing": "$49/mo - Mid-range",
+        "our_advantage": "How our product is better positioned against this competitor"
+      }}
+    ],
+    "market_gaps": ["Unserved need or opportunity in the market"],
+    "recommendations": ["Strategic competitive recommendation"],
+    "action_items": ["Immediate next step to capitalize on competitive positioning"]
+  }}
+
+  IMPORTANT:
+  - Return 3-5 competitors in the competitors array, each with ALL fields populated.
+  - Do NOT include a 'sections' key. Use ONLY the structured fields above.
+  - strengths and weaknesses must be arrays of strings (2-4 items each).
+  - market_gaps must be an array of strings.
+  - our_advantage should be a clear differentiator, not generic.
+  - The content should be honest, strategic, and actionable.

@@ -17,6 +17,7 @@ export const WhitepaperOutput: React.FC<Props> = ({ data, compact }) => {
     const keyPoints = data.key_points || [];
     const recommendations = data.recommendations || [];
     const actionItems = data.action_items || [];
+    const hasContent = !!(data?.abstract || data?.sections?.length);
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 12 : 16 }}>
@@ -180,6 +181,14 @@ export const WhitepaperOutput: React.FC<Props> = ({ data, compact }) => {
                             ))}
                         </div>
                     )}
+                </div>
+            )}
+            {/* text_content fallback */}
+            {!hasContent && data?.text_content && (
+                <div style={{ border: '1px solid var(--border-default, #e0e0e0)', borderRadius: 12, padding: 14, background: 'var(--bg-secondary, #f5f5f5)' }}>
+                    <span style={{ fontSize: 13, color: 'var(--text-secondary, #666)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                        {data.text_content}
+                    </span>
                 </div>
             )}
         </div>

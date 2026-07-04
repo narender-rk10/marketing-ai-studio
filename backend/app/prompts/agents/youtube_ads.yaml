@@ -24,5 +24,7 @@ instruction: |
               "format": "Pre-roll/Bumper/Discovery",
               "duration": "6s/15s/30s"
           }}
-      ]
+      ],
+      "recommendations": ["YouTube ad optimization tip", "..."],
+      "action_items": ["Implementation step", "..."]
   }}

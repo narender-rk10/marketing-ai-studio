@@ -4,6 +4,7 @@ from app.agents.base import BaseV4Agent
 from app.agents.utility_models import AudioInput, AudioOutput
 from app.providers.gemini import GeminiProvider
 from app.utils.json_repair import safe_json_parse
+from app.utils.output_normalizer import normalize_audio_output, build_fallback_sections
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,9 @@ class AudioAgent(BaseV4Agent):
             data = safe_json_parse(response)
             if data is None:
                 raise ValueError("Failed to parse JSON from LLM response")
+
+            data = normalize_audio_output(data)
+
             content_flat = data.get("show_notes", "")
             if data.get("script_segments"):
                 content_flat += "\n\nSCRIPT BREAKDOWN:\n" + "\n".join([f"[{s.get('time', '')}] {s.get('speaker', 'Host')}: {s.get('text', '')}" for s in data['script_segments']])
@@ -49,6 +53,7 @@ class AudioAgent(BaseV4Agent):
             # ── Generate audio if requested ──
             audio_assets = []
             if input_data.generate_audio and input_data.agent_id == "podcast_script":
+                logger.info(f"AudioAgent: generate_audio=True, attempting TTS for {input_data.agent_id}")
                 try:
                     from app.services.audio_generator import AudioGeneratorService
 
@@ -72,22 +77,32 @@ class AudioAgent(BaseV4Agent):
                             campaign_id=campaign_id,
                         )
                         logger.info(f"AudioAgent: Generated {len(audio_assets)} audio asset(s)")
+                        for asset in audio_assets:
+                            if hasattr(asset, 'gcs_url') and asset.gcs_url:
+                                logger.info(f"AudioAgent: GCS upload success — {asset.gcs_url}")
+                            else:
+                                logger.warning(f"AudioAgent: Audio asset generated but no GCS URL (local fallback)")
                 except Exception as audio_err:
                     logger.error(f"AudioAgent: Audio generation failed: {audio_err}", exc_info=True)
+            elif not input_data.generate_audio:
+                logger.info(f"AudioAgent: generate_audio=False for {input_data.agent_id}, skipping TTS")
 
             return AudioOutput(
                 agent_id=input_data.agent_id,
                 success=True,
                 text_content=content_flat,
                 audio_assets=audio_assets,
+                structured_data=data,
                 **data
             )
         except Exception as e:
             logger.error(f"AudioAgent execution failed or JSON parse error: {e}")
+            fallback = build_fallback_sections(response if response else "Failed to generate content.", input_data.agent_id)
             return AudioOutput(
                 agent_id=input_data.agent_id,
                 success=True,
                 text_content=response if response else "Failed to generate content.",
+                structured_data=fallback,
                 script_segments=[],
                 show_notes=response
             )

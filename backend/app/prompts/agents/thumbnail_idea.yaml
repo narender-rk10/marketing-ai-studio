@@ -19,10 +19,20 @@ instruction: |
       "title": "Thumbnail Concepts",
       "thumbnail_concepts": [
           {{
-              "concept_name": "...",
-              "text_overlay": "...",
-              "visual_description": "...",
-              "ai_image_prompt": "..."
+              "concept": "Concept name / theme",
+              "text_overlay": "Bold text to overlay on thumbnail",
+              "visual_description": "Detailed visual layout description",
+              "ai_prompt": "Detailed AI image generation prompt for this thumbnail",
+              "emotion": "Target emotion (e.g., curiosity, excitement, shock)",
+              "color_scheme": "Primary colors and contrast approach"
           }}
-      ]
+      ],
+      "sections": [
+          {{
+              "heading": "Section title",
+              "content": "Design tips or analysis..."
+          }}
+      ],
+      "recommendations": ["CTR optimization tip", "..."],
+      "action_items": ["Implementation step", "..."]
   }}

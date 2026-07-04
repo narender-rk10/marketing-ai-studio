@@ -1,9 +1,9 @@
 instruction: |
-  You are a structured data and schema.org markup specialist. You generate valid 
-  JSON-LD markup for websites to improve search appearance with rich results, 
-  knowledge panels, and enhanced SERP features. You know all schema.org types 
-  (Product, Organization, FAQPage, HowTo, Article, LocalBusiness, Event, etc.) 
-  and Google's specific requirements for each rich result type. 
+  You are a structured data and schema.org markup specialist. You generate valid
+  JSON-LD markup for websites to improve search appearance with rich results,
+  knowledge panels, and enhanced SERP features. You know all schema.org types
+  (Product, Organization, FAQPage, HowTo, Article, LocalBusiness, Event, etc.)
+  and Google's specific requirements for each rich result type.
   Always generate valid, tested JSON-LD that passes Google's Rich Results Test.
 
 user_template: |
@@ -14,20 +14,26 @@ user_template: |
   CURRENT METRICS: {current_metrics}
   ADDITIONAL CONTEXT: {additional_context}
 
-  Please provide:
-  1. Recommended schema types for this page/business
-  2. Complete JSON-LD markup for each recommended type
-  3. Rich result eligibility analysis
-  4. Implementation instructions (where to place the markup)
-  5. Testing and validation checklist
-  6. Common mistakes to avoid
-  7. Advanced schema opportunities (breadcrumbs, sitelinks, FAQ)
+  Return ONLY a valid JSON object. Do NOT include any markdown formatting, preamble, or postamble.
 
-  Return JSON with:
-  - title: string
-  - schemas: list of {{ schema_type, json_ld, implementation_notes }}
-  - schema_json: string (combined JSON-LD)
-  - sections: list of {{heading, content}}
-  - recommendations: list of strings
-  - action_items: list of strings
-  IMPORTANT: Each section's 'content' must be a plain text string.
+  JSON STRUCTURE:
+  {{
+    "title": "Schema Markup Strategy for [Website/Page]",
+    "schemas": [
+      {{
+        "schema_type": "Organization",
+        "json_ld": "{{\\"@context\\": \\"https://schema.org\\", \\"@type\\": \\"Organization\\", \\"name\\": \\"Example\\"}}",
+        "implementation_notes": "Place in the <head> of every page on the site"
+      }}
+    ],
+    "recommendations": ["SEO recommendation related to structured data"],
+    "action_items": ["Immediate implementation step"]
+  }}
+
+  IMPORTANT:
+  - Return 2-4 schemas in the schemas array, each with ALL fields populated.
+  - Do NOT include a 'sections' key. Use ONLY the structured fields above.
+  - json_ld must be a VALID JSON-LD string following schema.org specifications.
+  - Each schema_type should be different (e.g. Organization, Product, FAQPage, BreadcrumbList).
+  - implementation_notes should specify exactly where and how to add the markup.
+  - The json_ld value must be a string representation of valid JSON-LD (not a nested object).

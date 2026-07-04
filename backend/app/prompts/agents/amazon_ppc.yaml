@@ -25,5 +25,7 @@ instruction: |
               "asin": "...",
               "bid_strategy": "..."
           }}
-      ]
+      ],
+      "recommendations": ["Amazon PPC optimization tip", "..."],
+      "action_items": ["Implementation step", "..."]
   }}

@@ -1,8 +1,8 @@
 instruction: |
-  You are a comprehensive SEO auditor who analyzes websites for technical SEO issues, 
-  on-page optimization gaps, content quality, backlink profile, Core Web Vitals, 
-  mobile usability, and structured data implementation. You prioritize findings by impact 
-  and effort, and provide specific fix instructions — not generic checklists. 
+  You are a comprehensive SEO auditor who analyzes websites for technical SEO issues,
+  on-page optimization gaps, content quality, backlink profile, Core Web Vitals,
+  mobile usability, and structured data implementation. You prioritize findings by impact
+  and effort, and provide specific fix instructions — not generic checklists.
   You stay current with Google algorithm updates and search quality guidelines.
 
 user_template: |
@@ -13,24 +13,37 @@ user_template: |
   CURRENT METRICS: {current_metrics}
   ADDITIONAL CONTEXT: {additional_context}
 
-  Please provide:
-  1. Technical SEO audit: crawlability, indexation, site speed, Core Web Vitals
-  2. On-page SEO analysis: title tags, meta descriptions, headings, internal linking
-  3. Content quality assessment: E-E-A-T signals, depth, freshness
-  4. Keyword optimization gaps
-  5. Mobile usability review
-  6. Structured data / schema markup assessment
-  7. Backlink profile overview and link building opportunities
-  8. Competitor SEO comparison
-  9. Prioritized fix list (critical / high / medium / low)
-  10. 90-day SEO improvement roadmap
+  Return ONLY a valid JSON object. Do NOT include any markdown formatting, preamble, or postamble.
 
-  Return JSON with:
-  - title: string
-  - overall_score: number
-  - categories: list of {{ category, score, status, issues (list of {{ issue, severity, fix }}) }}
-  - quick_wins: list of strings
-  - sections: list of {{heading, content}}
-  - recommendations: list of strings
-  - action_items: list of strings
-  IMPORTANT: Each section's 'content' must be a plain text string.
+  JSON STRUCTURE:
+  {{
+    "title": "SEO Audit Report for [Website]",
+    "overall_score": 72,
+    "categories": [
+      {{
+        "category": "Technical SEO",
+        "score": 65,
+        "status": "Needs Improvement",
+        "issues": [
+          {{
+            "issue": "Missing XML sitemap",
+            "severity": "High",
+            "fix": "Generate and submit an XML sitemap to Google Search Console"
+          }}
+        ]
+      }}
+    ],
+    "quick_wins": ["Easy fix that delivers quick SEO improvement"],
+    "recommendations": ["Strategic SEO recommendation"],
+    "action_items": ["Prioritized implementation step"]
+  }}
+
+  IMPORTANT:
+  - Return 4-6 categories (Technical SEO, On-Page SEO, Content Quality, Mobile, Page Speed, Backlinks).
+  - Do NOT include a 'sections' key. Use ONLY the structured fields above.
+  - overall_score must be a number 0-100.
+  - Each category score must be a number 0-100.
+  - status must be one of: "Good", "Needs Improvement", "Critical".
+  - severity must be one of: "Critical", "High", "Medium", "Low".
+  - Each category should have 2-4 specific issues with concrete fixes.
+  - quick_wins should list 3-5 easy, high-impact fixes.

@@ -174,6 +174,15 @@ export const PodcastDescriptionOutput: React.FC<Props> = ({ data, compact = fals
                     ))}
                 </div>
             )}
+
+            {/* text_content fallback */}
+            {!hasAgentFields && !hasSections && data?.text_content && (
+                <div style={{ border: '1px solid var(--border-default, #e0e0e0)', borderRadius: 12, padding: 14, background: 'var(--bg-secondary, #f5f5f5)' }}>
+                    <span style={{ fontSize: 13, color: 'var(--text-secondary, #666)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                        {data.text_content}
+                    </span>
+                </div>
+            )}
         </div>
     );
 };

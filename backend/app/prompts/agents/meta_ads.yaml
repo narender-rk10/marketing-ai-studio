@@ -25,5 +25,7 @@ instruction: |
               "primary_text": "...",
               "description": "..."
           }}
-      ]
+      ],
+      "recommendations": ["Performance optimization tip", "..."],
+      "action_items": ["Implementation step", "..."]
   }}

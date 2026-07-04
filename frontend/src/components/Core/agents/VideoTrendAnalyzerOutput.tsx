@@ -16,6 +16,7 @@ export const VideoTrendAnalyzerOutput: React.FC<Props> = ({ data, compact = fals
     const sections = data.sections || [];
     const actionItems = data.action_items || [];
     const hasSpecificFields = data.trend_report || trendingFormats.length > 0 || videoConcepts.length > 0;
+    const hasContent = !!(data?.trend_report || data?.video_concepts?.length || data?.trending_formats?.length);
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 12 : 16 }}>
@@ -178,6 +179,15 @@ export const VideoTrendAnalyzerOutput: React.FC<Props> = ({ data, compact = fals
                     {actionItems.map((a: string, i: number) => (
                         <span key={i} style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>• {typeof a === 'string' ? a : formatStructuredValue(a)}</span>
                     ))}
+                </div>
+            )}
+
+            {/* text_content fallback */}
+            {!hasContent && data?.text_content && (
+                <div style={{ border: '1px solid var(--border-default, #e0e0e0)', borderRadius: 12, padding: 14, background: 'var(--bg-secondary, #f5f5f5)' }}>
+                    <span style={{ fontSize: 13, color: 'var(--text-secondary, #666)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                        {data.text_content}
+                    </span>
                 </div>
             )}
         </div>

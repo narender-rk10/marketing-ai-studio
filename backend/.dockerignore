@@ -1,0 +1,16 @@
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.env
+.env.local
+*.log
+ai-interview-poc-*.json
+.git/
+.pytest_cache/
+.mypy_cache/
+assets/
+uploads/
+generated/

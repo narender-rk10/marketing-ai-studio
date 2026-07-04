@@ -1,8 +1,12 @@
+import logging
 from typing import Dict, Any, List
 from app.agents.base import BaseV4Agent
 from app.agents.content_models import ContentInput, ContentOutput
 from app.providers.gemini import GeminiProvider
 from app.utils.json_repair import safe_json_parse
+from app.utils.output_normalizer import normalize_content_output, build_fallback_sections
+
+logger = logging.getLogger(__name__)
 
 class EmailAgent(BaseV4Agent):
     def __init__(self):
@@ -38,13 +42,28 @@ class EmailAgent(BaseV4Agent):
             system_prompt=prompt_config["system"],
             model_tier="pro"
         )
-        
+
         try:
             data = safe_json_parse(response)
             if data is None:
                 raise ValueError("Failed to parse JSON from LLM response")
-            content_flat = f"SUBJECTS:\n{data['sections'][0]['content']}\n\nBODY:\n{data['sections'][1]['content']}"
-            
+
+            data = normalize_content_output(data)
+
+            # Build readable text_content from available fields
+            parts = []
+            if data.get("subject_lines"):
+                parts.append("SUBJECT LINES:\n" + "\n".join(f"- {s}" for s in data["subject_lines"]))
+            if data.get("email_body"):
+                parts.append(f"EMAIL BODY:\n{data['email_body']}")
+            elif data.get("newsletter_content"):
+                parts.append(f"NEWSLETTER:\n{data['newsletter_content']}")
+            if data.get("cta"):
+                parts.append(f"CTA: {data['cta']}")
+            for s in data.get("sections", []):
+                parts.append(f"## {s.get('heading', '')}\n{s.get('content', '')}")
+            content_flat = "\n\n".join(parts) if parts else response
+
             assets = await self.generate_media_if_requested(input_data, content_flat[:500])
 
             return ContentOutput(
@@ -52,13 +71,17 @@ class EmailAgent(BaseV4Agent):
                 success=True,
                 text_content=content_flat,
                 assets=assets,
+                structured_data=data,
                 **data
             )
         except Exception as e:
+            logger.error(f"EmailAgent parse error for {input_data.agent_id}: {e}")
+            fallback = build_fallback_sections(response, input_data.agent_id)
             return ContentOutput(
                 agent_id=input_data.agent_id,
                 success=True,
                 text_content=response,
-                title="Generated Email",
-                sections=[]
+                structured_data=fallback,
+                title=fallback["title"],
+                sections=fallback["sections"]
             )

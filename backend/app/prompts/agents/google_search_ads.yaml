@@ -25,5 +25,7 @@ instruction: |
               "descriptions": ["...", "..."],
               "display_url": "..."
           }}
-      ]
+      ],
+      "recommendations": ["Performance optimization tip", "..."],
+      "action_items": ["Implementation step", "..."]
   }}

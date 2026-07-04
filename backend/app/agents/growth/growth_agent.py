@@ -98,7 +98,28 @@ def _normalize_sections(data: Dict[str, Any]) -> List[Dict[str, str]]:
         return sections
 
     # Fallback: convert all non-empty top-level keys into cards
-    reserved = {"title", "sections", "recommendations", "action_items", "launch_type"}
+    # Skip agent-specific structured fields — dedicated frontend components render these
+    reserved = {
+        "title", "sections", "recommendations", "action_items", "launch_type",
+        # AB Test
+        "tests",
+        # Marketing Psychology
+        "techniques", "ethical_guidelines",
+        # Content Strategy
+        "pillars", "distribution_channels",
+        # Competitor Alternatives
+        "competitors", "market_gaps",
+        # Schema Markup
+        "schemas", "schema_json", "schema",
+        # SEO Audit
+        "categories", "overall_score", "quick_wins",
+        # Cold Email / Email Sequence
+        "emails",
+        # Referral Program
+        "program_summary", "program_overview", "incentive_structure",
+        "program_rules", "viral_loop_mechanics", "lifecycle_integration",
+        "fraud_prevention", "success_metrics", "messaging_templates",
+    }
     for key, value in data.items():
         if key in reserved or value in (None, "", [], {}):
             continue

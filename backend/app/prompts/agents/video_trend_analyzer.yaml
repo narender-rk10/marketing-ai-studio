@@ -16,13 +16,23 @@ instruction: |
   Respond ONLY in JSON matching this structure:
   {{
       "title": "Video Trend Analysis Report",
-      "trend_report": "...",
-      "trending_formats": ["...", "..."],
+      "trend_report": "Overall trend analysis summary...",
+      "trending_formats": ["Format 1", "Format 2"],
       "video_concepts": [
           {{
-              "title": "...",
-              "trend_alignment": "...",
+              "title": "Concept title",
+              "hook": "Opening hook line for this concept",
+              "description": "Detailed concept description and execution plan",
+              "trend_alignment": "Which trend this leverages",
               "virality_score": 85
           }}
-      ]
+      ],
+      "sections": [
+          {{
+              "heading": "Section title",
+              "content": "Additional analysis..."
+          }}
+      ],
+      "recommendations": ["Platform-specific tip", "..."],
+      "action_items": ["Implementation step", "..."]
   }}

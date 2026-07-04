@@ -189,3 +189,6 @@
 2026-03-16 20:38:53.336985+00:00 | LOGGED: user=69a1e5bc31de464d5b3ef6fe workspace=b08f640e-6003-499c-acd8-6eef20c11a95 agent=instagram_reel model=gemini-3.1-pro-preview
 2026-03-16 20:40:12.404778+00:00 | LOGGED: user=69a1e5bc31de464d5b3ef6fe workspace=global agent= model=veo-3.1-fast-generate-preview
 2026-03-16 20:42:49.705525+00:00 | LOGGED: user=69a1e5bc31de464d5b3ef6fe workspace=b08f640e-6003-499c-acd8-6eef20c11a95 agent=unknown model=gemini-3.1-pro-preview
+2026-03-16 23:13:28.083700+00:00 | LOGGED: user=69a1e5bc31de464d5b3ef6fe workspace=a9bf67f0-413a-413e-99b7-ced000a8194d agent=ab_test_setup model=gemini-3.1-pro-preview
+2026-03-16 23:14:08.980646+00:00 | LOGGED: user=69a1e5bc31de464d5b3ef6fe workspace=a9bf67f0-413a-413e-99b7-ced000a8194d agent=cold_email model=gemini-3.1-pro-preview
+2026-03-17 06:17:17.969431+00:00 | LOGGED: user=69a1e5bc31de464d5b3ef6fe workspace=a9bf67f0-413a-413e-99b7-ced000a8194d agent=ab_test_setup model=gemini-3.1-pro-preview

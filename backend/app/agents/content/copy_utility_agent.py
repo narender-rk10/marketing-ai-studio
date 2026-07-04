@@ -1,8 +1,12 @@
+import logging
 from typing import Dict, Any, List
 from app.agents.base import BaseV4Agent
 from app.agents.content_models import ContentInput, ContentOutput
 from app.providers.gemini import GeminiProvider
 from app.utils.json_repair import safe_json_parse
+from app.utils.output_normalizer import normalize_content_output, build_fallback_sections
+
+logger = logging.getLogger(__name__)
 
 class CopyUtilityAgent(BaseV4Agent):
     def __init__(self):
@@ -47,13 +51,15 @@ class CopyUtilityAgent(BaseV4Agent):
             system_prompt=prompt_config["system"],
             model_tier="pro"
         )
-        
+
         try:
             data = safe_json_parse(response)
             if data is None:
                 raise ValueError("Failed to parse JSON from LLM response")
+
+            data = normalize_content_output(data)
             content_flat = f"# {data.get('title', '')}\n\n" + "\n\n".join([f"## {s.get('heading', '')}\n{s.get('content', '')}" for s in data.get('sections', [])])
-            
+
             assets = await self.generate_media_if_requested(input_data, content_flat[:500])
 
             return ContentOutput(
@@ -61,13 +67,17 @@ class CopyUtilityAgent(BaseV4Agent):
                 success=True,
                 text_content=content_flat,
                 assets=assets,
+                structured_data=data,
                 **data
             )
         except Exception as e:
+            logger.error(f"CopyUtilityAgent parse error for {input_data.agent_id}: {e}")
+            fallback = build_fallback_sections(response, input_data.agent_id)
             return ContentOutput(
                 agent_id=input_data.agent_id,
                 success=True,
                 text_content=response,
-                title="Generated Content",
-                sections=[]
+                structured_data=fallback,
+                title=fallback["title"],
+                sections=fallback["sections"]
             )

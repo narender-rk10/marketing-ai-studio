@@ -25,5 +25,7 @@ instruction: |
               "script": "...",
               "sound_suggestion": "..."
           }}
-      ]
+      ],
+      "recommendations": ["TikTok optimization tip", "..."],
+      "action_items": ["Implementation step", "..."]
   }}

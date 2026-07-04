@@ -1,0 +1,13 @@
+**/node_modules/
+**/venv/
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/.env
+**/.env.local
+**/*.log
+**/ai-interview-poc-*.json
+.git/
+frontend/dist/
+frontend/build/
+backend/assets/

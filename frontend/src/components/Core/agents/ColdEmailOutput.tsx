@@ -20,6 +20,8 @@ interface ColdEmailOutputProps {
         recommendations?: string[];
         action_items?: string[];
         emails?: Email[];
+        text_content?: string;
+        [key: string]: any;
     };
     compact?: boolean;
 }
@@ -55,6 +57,7 @@ const badge = (text: React.ReactNode, tone: 'primary' | 'accent' | 'muted' | 'su
 export const ColdEmailOutput: React.FC<ColdEmailOutputProps> = ({ data, compact = false }) => {
     if (!data) return null;
     const { title, sections = [], recommendations = [], action_items = [], emails = [] } = data;
+    const hasContent = !!(data?.emails?.length || data?.sections?.length);
 
     const renderEmailCard = (email: Email, idx: number) => {
         const isLast = idx === emails.length - 1;
@@ -546,6 +549,15 @@ export const ColdEmailOutput: React.FC<ColdEmailOutputProps> = ({ data, compact 
                             </div>
                         </div>
                     )}
+                </div>
+            )}
+
+            {/* text_content fallback */}
+            {!hasContent && data?.text_content && (
+                <div style={{ border: '1px solid var(--border-default, #e0e0e0)', borderRadius: 12, padding: 14, background: 'var(--bg-secondary, #f5f5f5)' }}>
+                    <span style={{ fontSize: 13, color: 'var(--text-secondary, #666)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                        {data.text_content}
+                    </span>
                 </div>
             )}
         </div>

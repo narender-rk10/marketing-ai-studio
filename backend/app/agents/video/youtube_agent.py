@@ -1,42 +1,97 @@
+import logging
 from typing import Dict, Any, List
 from app.agents.base import BaseV4Agent
 from app.agents.video_models import VideoScriptInput, VideoScriptOutput, VideoScene
 from app.providers.gemini import GeminiProvider
+from app.utils.json_repair import safe_json_parse
+from app.utils.output_normalizer import normalize_video_output, build_fallback_sections
+
+logger = logging.getLogger(__name__)
+
 
 class YouTubeAgent(BaseV4Agent):
     def __init__(self):
         super().__init__()
         self.gemini = GeminiProvider()
 
-    async def _execute_internal(self, input_data: Any, context_str: str) -> BaseAgentOutput:
+    async def _execute_internal(self, input_data: VideoScriptInput, context_str: str) -> VideoScriptOutput:
         """Generates YouTube specific strategy and content."""
-        
-        prompt = f"""
-        You are a YouTube Growth Strategist & Content Creator. Perform the following for:
-        
-        Agent ID: {input_data.agent_id}
-        Topic: {input_data.topic}
-        
-        CONTEXT FROM WORKSPACE & OTHER AGENTS:
-        {context_str}
-        
-        Requirements:
-        1. For YouTube Strategy: Provide niche positioning, 5 content ideas, and competitor gaps.
-        2. For Descriptions: Include click-worthy titles, SEO-optimized description, and timestamp suggestions.
-        3. For Topic Finder: Identify 10 trending topics based on current search volume and brand relevance.
-        
-        Respond in a structured professional Markdown format.
-        """
-        
+
+        # ── Load prompt (Standardized) ──
+        prompt_config = await self.get_prompt_config(
+            input_data=input_data,
+            default_system="You are a YouTube Growth Strategist & Content Creator.",
+            default_user="",  # Will be loaded from YAML
+            variables={
+                "agent_id": input_data.agent_id,
+                "topic": input_data.topic,
+                "platform": input_data.platform or "youtube",
+                "target_duration": input_data.target_duration or 60,
+                "tone": input_data.tone_override or "Engaging & Authentic",
+                "pacing": input_data.pacing or "Fast and energetic",
+                "campaign_goal": input_data.campaign_goal or "N/A",
+                "cta": input_data.cta or "N/A",
+                "shot_count": input_data.shot_count,
+                "creator_persona": input_data.creator_persona or "N/A",
+                "chapter_count": input_data.chapter_count,
+                "audience": input_data.audience or "N/A",
+                "video_title": input_data.video_title or "TBD",
+                "thumbnail_text": input_data.thumbnail_text or "N/A",
+                "emotion": input_data.emotion or "N/A",
+                "visual_angle": input_data.visual_angle or "N/A",
+                "context_str": context_str
+            }
+        )
+
         response = await self.gemini.generate_text(
-            prompt=prompt,
-            system_prompt="You are a YouTube expert specializing in channel growth and video SEO." + self.get_language_instruction(input_data),
-            model_tier="pro"
+            prompt=prompt_config["user"],
+            system_prompt=prompt_config["system"] + self.get_language_instruction(input_data),
+            model_tier="pro",
+            response_format={"type": "json_object"},
         )
-        
-        from app.models.base import BaseAgentOutput
-        return BaseAgentOutput(
-            agent_id=input_data.agent_id,
-            success=True,
-            text_content=response
-        )
+
+        try:
+            data = safe_json_parse(response)
+            if data is None:
+                raise ValueError("Failed to parse JSON from LLM response")
+
+            data = normalize_video_output(data)
+
+            title = data.get("title") or input_data.video_title or input_data.topic or "YouTube Content"
+            hook = data.get("hook") or "See content"
+            scenes = data.get("scenes") or []
+            cta = data.get("cta") or input_data.cta or "Subscribe"
+
+            text_content = (
+                f"TITLE: {title}\n\nHOOK: {hook}\n\n" +
+                "\n".join(
+                    [f"Scene {s.get('scene_number', i+1)}: {s.get('visual_description', s.get('title', ''))}"
+                     for i, s in enumerate(scenes)]
+                )
+            )
+
+            data.setdefault("title", title)
+            data.setdefault("hook", hook)
+            data.setdefault("scenes", scenes)
+            data.setdefault("cta", cta)
+
+            return VideoScriptOutput(
+                agent_id=input_data.agent_id,
+                success=True,
+                text_content=text_content,
+                structured_data=data,
+                **data
+            )
+        except Exception as e:
+            logger.error(f"YouTubeAgent parse error for {input_data.agent_id}: {e}")
+            fallback = build_fallback_sections(response, input_data.agent_id)
+            return VideoScriptOutput(
+                agent_id=input_data.agent_id,
+                success=True,
+                text_content=response,
+                structured_data=fallback,
+                title="YouTube Content",
+                hook="See content",
+                scenes=[],
+                cta="Subscribe"
+            )

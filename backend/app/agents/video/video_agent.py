@@ -1,8 +1,12 @@
+import logging
 from typing import Dict, Any, List
 from app.agents.base import BaseV4Agent
 from app.agents.video_models import VideoScriptInput, VideoScriptOutput, VideoScene
 from app.providers.gemini import GeminiProvider
 from app.utils.json_repair import safe_json_parse
+from app.utils.output_normalizer import normalize_video_output, build_fallback_sections
+
+logger = logging.getLogger(__name__)
 
 # Agent IDs that should auto-generate a video clip alongside the script
 VIDEO_GEN_AGENT_IDS = {"ai_video_gen", "video_ad_script"}
@@ -51,6 +55,7 @@ class VideoAgent(BaseV4Agent):
         
         try:
             data = safe_json_parse(response) or {}
+            data = normalize_video_output(data)
 
             title = data.get("title") or input_data.video_title or input_data.topic or "Video Concept"
             hook = (
@@ -152,13 +157,17 @@ class VideoAgent(BaseV4Agent):
                 success=True,
                 text_content=text_content,
                 assets=assets,
+                structured_data=normalized_data,
                 **normalized_data
             )
         except Exception as e:
+            logger.error(f"VideoAgent parse error for {input_data.agent_id}: {e}")
+            fallback = build_fallback_sections(response, input_data.agent_id)
             return VideoScriptOutput(
                 agent_id=input_data.agent_id,
                 success=True,
                 text_content=response,
+                structured_data=fallback,
                 title="Generated Video Script",
                 hook="See content",
                 scenes=[],

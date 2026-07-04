@@ -10,13 +10,35 @@ instruction: |
 
   Requirements:
   1. Condense long videos into key takeaways and actionable insights.
-  2. Provide a "tl;dr" version and a detailed bulleted list.
-  3. Highlight major themes, quotes, or conclusions.
+  2. Provide chapter breakdowns with timestamps.
+  3. Identify the best viral-ready snippets with exact time ranges.
+  4. Highlight major themes, quotes, or conclusions.
 
   Respond ONLY in JSON matching this structure:
   {{
       "title": "Video Summary Title",
-      "summary": "...",
-      "key_takeaways": ["...", "..."],
-      "detailed_summary": "..."
+      "summary": "Concise 2-3 paragraph overview of the video...",
+      "key_takeaways": ["Key insight 1", "Key insight 2"],
+      "chapters": [
+          {{
+              "timestamp": "0:00",
+              "title": "Chapter title",
+              "content": "What this chapter covers..."
+          }}
+      ],
+      "snippets": [
+          {{
+              "start_time": "1:23",
+              "end_time": "2:45",
+              "text": "Why this segment is noteworthy..."
+          }}
+      ],
+      "sections": [
+          {{
+              "heading": "Section title",
+              "content": "Additional analysis..."
+          }}
+      ],
+      "recommendations": ["Optimization tip", "..."],
+      "action_items": ["Follow-up action", "..."]
   }}

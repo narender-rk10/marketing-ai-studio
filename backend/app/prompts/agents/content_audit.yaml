@@ -25,6 +25,12 @@ instruction: |
           "Content gap or missing topic 1",
           "Gap 2"
       ],
+      "sections": [
+          {{
+              "heading": "Audit Category",
+              "content": "Detailed analysis for this category..."
+          }}
+      ],
       "recommendations": [
           "Specific improvement recommendation 1",
           "Recommendation 2"

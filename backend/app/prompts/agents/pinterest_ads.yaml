@@ -25,5 +25,7 @@ instruction: |
               "description": "...",
               "board_suggestion": "..."
           }}
-      ]
+      ],
+      "recommendations": ["Pinterest optimization tip", "..."],
+      "action_items": ["Implementation step", "..."]
   }}
